@@ -1,4 +1,6 @@
 PGXN::Manager Home
 ================
 
-Welcome to the PGXN::Manager wiki!
+Docs of interest:
+
+* [[DB-API]]: Documentation for the PGXN Manager database API. This is the API used by the application to manage users and distributions and to generate the JSON needed for the mirror metadata files.
