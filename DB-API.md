@@ -3,8 +3,6 @@ PGXN Manager Database API
 
 This is the documentation of the PGXN database functions available to the "pgxn" user, which is the database user as which the app will connect to the database. It's generated using [`gendoc`](http://github.com/theory/pgxn-manager/blob/master/bin/gendoc), a simple SQL file parser that looks for function declarations and embedded [MultiMarkdown](http://fletcherpenney.net/multimarkdown/users_guide/multimarkdown_syntax_guide/). It is then run through `MultiMarkdown.pl` to generate HTML for this page. (Alas, the [GitHub markup library](http://github.com/github/markup) does not (yet) support MultiMarkdown).
 
----
-
 <h2>Public Schema Functions</h2>
 
 <h3 id="change_password"><code>change_password</code></h3>
