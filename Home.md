@@ -1,4 +1,4 @@
 PGXN::Manager Home
 ================
 
-Welcome to the PGXN--Manager wiki!
+Welcome to the PGXN::Manager wiki!
