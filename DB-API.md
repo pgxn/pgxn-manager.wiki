@@ -7,14 +7,7 @@ This is the documentation of the PGXN database functions available to the "pgxn"
 
 <ul>
 <li>public
-<ul><li><a href="#is_timezone"><code>is_timezone</code></a></li>
-<li><a href="#is_uri"><code>is_uri</code></a></li>
-<li><a href="#clean_semver"><code>clean_semver</code></a></li>
-<li><a href="#semver_ne"><code>semver_ne</code></a></li>
-<li><a href="#semver_le"><code>semver_le</code></a></li>
-<li><a href="#semver_ge"><code>semver_ge</code></a></li>
-<li><a href="#semver_larger"><code>semver_larger</code></a></li>
-<li><a href="#insert_user"><code>insert_user</code></a></li>
+<ul><li><a href="#insert_user"><code>insert_user</code></a></li>
 <li><a href="#change_password"><code>change_password</code></a></li>
 <li><a href="#update_user"><code>update_user</code></a></li>
 <li><a href="#log_visit"><code>log_visit</code></a></li>
@@ -26,7 +19,6 @@ This is the documentation of the PGXN database functions available to the "pgxn"
 <li><a href="#reset_password"><code>reset_password</code></a></li>
 <li><a href="#json_key"><code>json_key</code></a></li>
 <li><a href="#json_value"><code>json_value</code></a></li>
-<li><a href="#is_admin_or_owns"><code>is_admin_or_owns</code></a></li>
 <li><a href="#revoke_coownership"><code>revoke_coownership</code></a></li>
 <li><a href="#transfer_ownership"><code>transfer_ownership</code></a></li>
 <li><a href="#is_admin"><code>is_admin</code></a></li>
@@ -38,9 +30,7 @@ This is the documentation of the PGXN database functions available to the "pgxn"
 <li><a href="#by_dist_json"><code>by_dist_json</code></a></li>
 <li><a href="#by_tag_json"><code>by_tag_json</code></a></li>
 <li><a href="#by_owner_json"><code>by_owner_json</code></a></li>
-<li><a href="#setup_meta"><code>setup_meta</code></a></li>
-<li><a href="#add_distribution"><code>add_distribution</code></a></li>
-<li><a href="#_test_set_admin"><code>_test_set_admin</code></a></li></ul></li>
+<li><a href="#add_distribution"><code>add_distribution</code></a></li></ul></li>
 </ul>
 
 <h2 id="public">public</h2>
