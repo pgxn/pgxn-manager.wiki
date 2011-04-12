@@ -7,7 +7,8 @@ This is the documentation of the PGXN database functions available to the "pgxn"
 
 <ul>
 <li>public
-<ul><li><a href="#insert_user"><code>insert_user</code></a></li>
+<ul>
+<li><a href="#insert_user"><code>insert_user</code></a></li>
 <li><a href="#change_password"><code>change_password</code></a></li>
 <li><a href="#update_user"><code>update_user</code></a></li>
 <li><a href="#log_visit"><code>log_visit</code></a></li>
@@ -23,14 +24,25 @@ This is the documentation of the PGXN database functions available to the "pgxn"
 <li><a href="#transfer_ownership"><code>transfer_ownership</code></a></li>
 <li><a href="#is_admin"><code>is_admin</code></a></li>
 <li><a href="#insert_mirror"><code>insert_mirror</code></a></li>
+<li><a href="#update_mirror"><code>update_mirror</code></a></li>
 <li><a href="#delete_mirror"><code>delete_mirror</code></a></li>
 <li><a href="#munge_email"><code>munge_email</code></a></li>
 <li><a href="#get_mirrors_json"><code>get_mirrors_json</code></a></li>
-<li><a href="#by_extension_json"><code>by_extension_json</code></a></li>
-<li><a href="#by_dist_json"><code>by_dist_json</code></a></li>
-<li><a href="#by_tag_json"><code>by_tag_json</code></a></li>
-<li><a href="#by_owner_json"><code>by_owner_json</code></a></li>
-<li><a href="#add_distribution"><code>add_distribution</code></a></li></ul></li>
+<li><a href="#extension_json"><code>extension_json</code></a></li>
+<li><a href="#utc_date"><code>utc_date</code></a></li>
+<li><a href="#dist_json"><code>dist_json</code></a></li>
+<li><a href="#tag_json"><code>tag_json</code></a></li>
+<li><a href="#user_json"><code>user_json</code></a></li>
+<li><a href="#tag_stats_json"><code>tag_stats_json</code></a></li>
+<li><a href="#user_stats_json"><code>user_stats_json</code></a></li>
+<li><a href="#extension_stats_json"><code>extension_stats_json</code></a></li>
+<li><a href="#dist_stats_json"><code>dist_stats_json</code></a></li>
+<li><a href="#summary_stats_json"><code>summary_stats_json</code></a></li>
+<li><a href="#all_stats_json"><code>all_stats_json</code></a></li>
+<li><a href="#add_distribution"><code>add_distribution</code></a></li>
+<li><a href="#get_distribution"><code>get_distribution</code></a></li>
+<li><a href="#update_distribution"><code>update_distribution</code></a></li>
+</ul></li>
 </ul>
 
 <h2 id="public">public</h2>
@@ -46,12 +58,14 @@ This is the documentation of the PGXN database functions available to the "pgxn"
 <li>IN full_name TEXT DEFAULT ''</li>
 <li>IN email EMAIL DEFAULT NULL</li>
 <li>IN uri URI DEFAULT NULL</li>
+<li>IN twitter CITEXT DEFAULT NULL</li>
+<li>IN why TEXT DEFAULT NULL</li>
 </ul>
 </dd>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -61,11 +75,14 @@ This is the documentation of the PGXN database functions available to the "pgxn"
     password  := '***',
     full_name := 'David Wheeler',
     email     := 'theory@pgxn.org',
-    uri       := 'http://justatheory.com/'
+    uri       := 'http://justatheory.com/',
+    twitter   := 'theory',
+    why       := 'Because I’m a bitchin’ Pg developer, yo.'
 );
  insert_user 
 ─────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Inserts a new user into the database. The nickname must not already exist or
 an exception will be thrown. The password must be at least four characters
@@ -75,19 +92,29 @@ long or an exception will be thrown. The status will be set to "new" and the
 <dl>
 <dt>full_name</dt>
 <dd>
-<p>The full name of the user.</p>
+The full name of the user.
 </dd>
 
 <dt>email</dt>
 <dd>
-<p>The email address of the user. Must be a valid email address as verified by
-<a href="http://search.cpan.org/perldoc?Email::Valid">Email::Valid</a>.</p>
+The email address of the user. Must be a valid email address as verified by
+<a href="http://search.cpan.org/perldoc?Email::Valid">Email::Valid</a>.
 </dd>
 
 <dt>uri</dt>
 <dd>
-<p>Optional URI for the user. Should be a valid URI as verified by
-<a href="http://search.cpan.org/perldoc?Data::Validate::URI">Data::Validate::URI</a>.</p>
+Optional URI for the user. Should be a valid URI as verified by
+<a href="http://search.cpan.org/perldoc?Data::Validate::URI">Data::Validate::URI</a>.
+</dd>
+
+<dt>twitter</dt>
+<dd>
+Optional Twitter username. Case-insensitive. A leading "@" will be removed.
+</dd>
+
+<dt>why</dt>
+<dd>
+Optional text from the user explaining why she should be allowed access.
 </dd>
 
 </dl>
@@ -108,7 +135,7 @@ long or an exception will be thrown. The status will be set to "new" and the
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -116,7 +143,8 @@ long or an exception will be thrown. The status will be set to "new" and the
 <pre><code>% SELECT change_password('strongrrl', '****', 'whatever');
  change_password 
 ─────────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Changes a user's password. The user must be active, and the old password must
 match the existing password for the nickname or the password will not be set.
@@ -133,12 +161,13 @@ thrown. Returns true if the password was changed and false if it was not.</p>
 <li>IN full_name TEXT DEFAULT NULL</li>
 <li>IN email EMAIL DEFAULT NULL</li>
 <li>IN uri URI DEFAULT NULL</li>
+<li>IN twitter CITEXT DEFAULT NULL</li>
 </ul>
 </dd>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -147,11 +176,13 @@ thrown. Returns true if the password was changed and false if it was not.</p>
     nickname  := 'theory',
     full_name := 'David E. Wheeler',
     email     := 'justatheory@pgxn.org',
-    uri       := 'http://www.justatheory.com/'
+    uri       := 'http://www.justatheory.com/',
+    twitter   :- 'theory'
 );
  update_user 
 ─────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Update the specified user. The user must be active. The nickname cannot be
 changed. The password can only be changed via <code>change_password()</code> or
@@ -160,19 +191,24 @@ changed. The password can only be changed via <code>change_password()</code> or
 <dl>
 <dt>full_name</dt>
 <dd>
-<p>The full name of the user.</p>
+The full name of the user.
 </dd>
 
 <dt>email</dt>
 <dd>
-<p>The email address of the user. Must be a valid email address as verified by
-<a href="http://search.cpan.org/perldoc?Email::Valid">Email::Valid</a>.</p>
+The email address of the user. Must be a valid email address as verified by
+<a href="http://search.cpan.org/perldoc?Email::Valid">Email::Valid</a>.
 </dd>
 
 <dt>uri</dt>
 <dd>
-<p>Optional URI for the user. Should be a valid URI as verified by
-<a href="http://search.cpan.org/perldoc?Data::Validate::URI">Data::Validate::URI</a>.</p>
+Optional URI for the user. Should be a valid URI as verified by
+<a href="http://search.cpan.org/perldoc?Data::Validate::URI">Data::Validate::URI</a>.
+</dd>
+
+<dt>twitter</dt>
+<dd>
+Optional Twitter username. A leading "@" wil be removed.
 </dd>
 
 </dl>
@@ -191,7 +227,7 @@ changed. The password can only be changed via <code>change_password()</code> or
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -199,7 +235,8 @@ changed. The password can only be changed via <code>change_password()</code> or
 <pre><code>% SELECT log_visit('theory');
  log_visit 
 ───────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Log the visit for the specified user. At this point, that just means that
 <code>users.visited_at</code> gets set to the current time.</p>
@@ -218,7 +255,7 @@ changed. The password can only be changed via <code>change_password()</code> or
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -226,7 +263,8 @@ changed. The password can only be changed via <code>change_password()</code> or
 <pre><code>% SELECT set_user_status('admin', 'strongrrl', 'active');
  set_user_status 
 ─────────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Sets a user's status. The status may be one of "active", "inactive", or
 "deleted". The nickname of the user who sets the status must be passed as the
@@ -251,7 +289,7 @@ and <code>false</code> will be returned.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -259,7 +297,8 @@ and <code>false</code> will be returned.</p>
 <pre><code>% select set_user_admin('admin', 'strongrrl', true);
  set_user_admin 
 ────────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Sets a user's administrator flag. The nickname of the user who does so must be
 passed as the first argument, and that user must be an administrator.
@@ -280,7 +319,7 @@ be updated and <code>false</code> will be returned.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -288,10 +327,13 @@ be updated and <code>false</code> will be returned.</p>
 <pre><code>% select authenticate_user('admin', '*****');
  authenticate_user
 ────────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Returns true if the user with the specified nickname exists, is active, and
-the password matches. Otherwise returns false.</p>
+the password matches. Also updates the value of the <code>visited_at</code> column for
+the user to the current timestamp. Returns false if the nickname and password
+don't match or the user is not active.</p>
 
 <h3 id="rand_str_of_len"><code>rand_str_of_len</code></h3>
 
@@ -305,7 +347,7 @@ the password matches. Otherwise returns false.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>TEXT</p>
+TEXT
 </dd>
 
 </dl>
@@ -313,7 +355,8 @@ the password matches. Otherwise returns false.</p>
 <pre><code>% SELECT rand_str_of_len(12);
  rand_str_of_len 
 ─────────────────
- i5cvbMF849hp</code></pre>
+ i5cvbMF849hp
+</code></pre>
 
 <p>Returns a random string of ASCII alphanumeric characters of the specified
 length. Borrowed <a href="http://www.depesz.com/index.php/2007/06/25/random-text-record-identifiers/">from
@@ -332,7 +375,7 @@ Used internally by <code>forgot_password()</code> to generate tokens.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>TEXT</p>
+TEXT
 </dd>
 
 </dl>
@@ -340,7 +383,8 @@ Used internally by <code>forgot_password()</code> to generate tokens.</p>
 <pre><code>% SELECT forgot_password('theory');
        forgot_password        
 ──────────────────────────────
- {G8Gxz,justatheory@pgxn.org}</code></pre>
+ {G8Gxz,justatheory@pgxn.org}
+</code></pre>
 
 <p>Creates a password reset token for the specified nickname. The user must be
 active. The return value is a two-element array. The first value is the token,
@@ -361,7 +405,7 @@ user exists for the specified nickname or the user is not ative).</p>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -369,7 +413,8 @@ user exists for the specified nickname or the user is not ative).</p>
 <pre><code>% SELECT reset_password('G8Gxz', 'whatever');
  reset_password 
 ────────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Pass in a token and a new password to reset a user password. The token must
 exist and must not have expired and the associated user must be active. The
@@ -388,7 +433,7 @@ Returns <code>true</code> on success and <code>false</code> on failure.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>TEXT</p>
+TEXT
 </dd>
 
 </dl>
@@ -396,7 +441,8 @@ Returns <code>true</code> on success and <code>false</code> on failure.</p>
 <pre><code>% SELECT json_key('foo');
  json_key 
 ──────────
- "foo"</code></pre>
+ "foo"
+</code></pre>
 
 <p>Like <code>json_string()</code>, this function encodes a text value as a JSON string and
 returns the string. The difference is that <code>NULL</code> is treated as illegal
@@ -415,7 +461,7 @@ returns the string. The difference is that <code>NULL</code> is treated as illeg
 
 <dt>Returns</dt>
 <dd>
-<p>TEXT</p>
+TEXT
 </dd>
 
 </dl>
@@ -424,7 +470,8 @@ returns the string. The difference is that <code>NULL</code> is treated as illeg
          json_value(NULL, NULL);
  json_value │ json_value │ json_value │ json_value 
 ────────────┼────────────┼────────────┼────────────
- "foo"      │ null       │ default    │ </code></pre>
+ "foo"      │ null       │ default    │ 
+</code></pre>
 
 <p>Encodes a text value as a JSON string. If the string is <code>NULL</code>, the second
 argument will be used as a fallback. If there is no second argument, it will
@@ -444,7 +491,7 @@ fall back to "null".</p>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -452,7 +499,8 @@ fall back to "null".</p>
 <pre><code>% SELECT revoke_coownership('theory', 'strongrrl', ARRAY['pair', 'pgtap']);
  revoke_coownership 
 ────────────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Remove co-ownership permission to the specified extensions. The first argument
 is the nickname of the user removing co-ownership. Said user must either be
@@ -475,7 +523,7 @@ the extensions from which co-ownership is to be removed.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -483,7 +531,8 @@ the extensions from which co-ownership is to be removed.</p>
 <pre><code>% SELECT transfer_ownership('theory', 'strongrrl', ARRAY['pair', 'pgtap']);
  transfer_ownership 
 ────────────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Transfer ownership of the specified extensions to a new owner. The first
 argument is the nickname of the uesr performing the transfer. Said user must
@@ -504,12 +553,13 @@ the extensions to which ownership is to be transfered.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
 
-<pre><code>SELECT is_admin('username');</code></pre>
+<pre><code>SELECT is_admin('username');
+</code></pre>
 
 <p>Returns true if the named user is an admin, and false if not.</p>
 
@@ -519,13 +569,66 @@ the extensions to which ownership is to be transfered.</p>
 <dt>Parameters</dt>
 <dd>
 <ul>
-<li>IN creator LABEL</li>
+<li>IN admin LABEL</li>
+<li>IN uri URI</li>
+<li>IN frequency TEXT</li>
+<li>IN location TEXT</li>
+<li>IN organization TEXT</li>
+<li>IN timezone TIMEZONE</li>
+<li>IN email EMAIL</li>
+<li>IN bandwidth TEXT</li>
+<li>IN src URI</li>
+<li>IN rsync URI DEFAULT NULL</li>
+<li>IN notes TEXT DEFAULT NULL</li>
+</ul>
+</dd>
+
+<dt>Returns</dt>
+<dd>
+BOOLEAN
+</dd>
+
+</dl>
+
+<pre><code>% SELECT insert_mirror(
+    admin        := 'theory',
+    uri          := 'http://kineticode.com/pgxn/',
+    frequency    := 'hourly',
+    location     := 'Portland, OR, USA',
+    bandwidth    := '10MBps',
+    organization := 'Kineticode, Inc.',
+    timezone     := 'America/Los_Angeles',
+    email        := 'pgxn@kineticode.com',
+    src          := 'rsync://master.pgxn.org/pgxn/',
+    rsync        := 'rsync://pgxn.kineticode.com/pgxn/',
+    notes        := 'This is a note'
+);
+ insert_mirror 
+───────────────
+ t
+(1 row)
+</code></pre>
+
+<p>Inserts a mirror. The user specified as the first parameter must be an
+administrator or else an exception will be thrown. All arguments are required
+except <code>rsync</code> and <code>notes</code>. Returns true on succesful insert and false on
+failure (probably impossible, normally an exception will be thrown on
+failure).</p>
+
+<h3 id="update_mirror"><code>update_mirror</code></h3>
+
+<dl>
+<dt>Parameters</dt>
+<dd>
+<ul>
+<li>IN admin LABEL</li>
+<li>IN old_uri URI</li>
 <li>IN uri URI DEFAULT NULL</li>
 <li>IN frequency TEXT DEFAULT NULL</li>
 <li>IN location TEXT DEFAULT NULL</li>
 <li>IN organization TEXT DEFAULT NULL</li>
 <li>IN timezone TIMEZONE DEFAULT NULL</li>
-<li>IN contact EMAIL DEFAULT NULL</li>
+<li>IN email EMAIL DEFAULT NULL</li>
 <li>IN bandwidth TEXT DEFAULT NULL</li>
 <li>IN src URI DEFAULT NULL</li>
 <li>IN rsync URI DEFAULT NULL</li>
@@ -535,34 +638,36 @@ the extensions to which ownership is to be transfered.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
 
-<pre><code>% SELECT insert_mirror(
-    creator      := 'theory',
-    uri          := 'http://kineticode.com/pgxn/',
+<pre><code>% SELECT udpate_mirror(
+    admin        := 'theory',
+    old_uri      := 'http://kineticode.com/pgxn/',
+    uri          := 'http://pgxn.kineticode.com/',
     frequency    := 'hourly',
     location     := 'Portland, OR, USA',
     bandwidth    := '10MBps',
     organization := 'Kineticode, Inc.',
     timezone     := 'America/Los_Angeles',
-    contact      := 'pgxn@kineticode.com',
+    email        := 'pgxn@kineticode.com',
     src          := 'rsync://master.pgxn.org/pgxn/',
     rsync        := 'rsync://pgxn.kineticode.com/pgxn/',
     notes        := 'This is a note'
 );
- insert_mirror 
+ update_mirror 
 ───────────────
  t
-(1 row)</code></pre>
+(1 row)
+</code></pre>
 
-<p>Inserts a mirror. The user specified as the first parameter must be an
-administrator or else an exception will be thrown. All arguments are required
-except <code>rsync</code> and <code>notes</code>. Returns true on succesful insert and false on
-failure (probably impossible, normally an exception will be thrown on
-failure).</p>
+<p>Updates a mirror. The user specified as the first parameter must be an
+administrator or else an exception will be thrown. The <code>old_uri</code> parameter
+must contain the existing URI of the mirror and is required. All other
+paramters are optional. Returns true on succesful update and false on failure,
+which will happen if the existing URI cannot be found in the database.</p>
 
 <h3 id="delete_mirror"><code>delete_mirror</code></h3>
 
@@ -577,7 +682,7 @@ failure).</p>
 
 <dt>Returns</dt>
 <dd>
-<p>BOOLEAN</p>
+BOOLEAN
 </dd>
 
 </dl>
@@ -585,7 +690,8 @@ failure).</p>
 <pre><code>% SELECT delete_mirror('theory', 'http://kineticode.com/pgxn/');
  delete_mirror 
 ───────────────
- t</code></pre>
+ t
+</code></pre>
 
 <p>Deletes a mirror. The user specified as the first parameter must be an
 administrator or else an exception will be thrown. Returns true if the
@@ -603,7 +709,7 @@ specified mirror was deleted and false if not.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>TEXT</p>
+TEXT
 </dd>
 
 </dl>
@@ -611,7 +717,8 @@ specified mirror was deleted and false if not.</p>
 <pre><code>% SELECT munge_email('foo@bar.com');
  munge_email 
 ─────────────
- bar.com|foo</code></pre>
+ bar.com|foo
+</code></pre>
 
 <p>Munges an email address. This is for use in <code>mirrors.json</code>, just to have a bit
 of obfuscation. All it does is move the username to the end, separated from
@@ -622,7 +729,7 @@ the domain name by a pipe. So "foo@bar.com" becomes "bar.com|foo".</p>
 <dl>
 <dt>Returns</dt>
 <dd>
-<p>TEXT</p>
+TEXT
 </dd>
 
 </dl>
@@ -637,7 +744,7 @@ the domain name by a pipe. So "foo@bar.com" becomes "bar.com|foo".</p>
        "location": "Portland, OR, USA",         ↵
        "organization": "Kineticode, Inc.",      ↵
        "timezone": "America/Los_Angeles",       ↵
-       "contact": "example.com|pgxn",           ↵
+       "email": "example.com|pgxn",             ↵
        "bandwidth": "10MBps",                   ↵
        "src": "rsync://master.pgxn.org/pgxn/"   ↵
     },                                          ↵
@@ -647,19 +754,20 @@ the domain name by a pipe. So "foo@bar.com" becomes "bar.com|foo".</p>
        "location": "Portland, OR, USA",         ↵
        "organization": "David E. Wheeler",      ↵
        "timezone": "America/Los_Angeles",       ↵
-       "contact": "example.net|pgxn",           ↵
+       "email": "example.net|pgxn",             ↵
        "bandwidth": "Cable",                    ↵
        "src": "rsync://master.pgxn.org/pgxn/",  ↵
        "rsync": "rsync://master.pgxn.org/pgxn/",↵
        "notes": "These be some notes, yo"       ↵
     }                                           ↵
- ]                                              ↵</code></pre>
+ ]                                              ↵
+</code></pre>
 
 <p>Returns the JSON for the <code>mirrors.json</code> file. The format is an array of JSON
 objects. All the required fields will be present, and the optional fields
 "rsync" and "notes" will be present only if they have values.</p>
 
-<h3 id="by_extension_json"><code>by_extension_json</code></h3>
+<h3 id="extension_json"><code>extension_json</code></h3>
 
 <dl>
 <dt>Parameters</dt>
@@ -672,22 +780,22 @@ objects. All the required fields will be present, and the optional fields
 
 <dt>Returns</dt>
 <dd>
-<p>TABLE (
+TABLE (
   extension CITEXT,
   json TEXT
-)</p>
+)
 </dd>
 
 </dl>
 
-<pre><code>% SELECT * FROM by_extension_json('pair', '1.2.0');
+<pre><code>% SELECT * FROM extension_json('pair', '1.2.0');
  extension │                                 json                                 
 ───────────┼──────────────────────────────────────────────────────────────────────
  pair      │ {                                                                   ↵
            │    "extension": "pair",                                             ↵
            │    "latest": "testing",                                             ↵
-           │    "stable":  { "dist": "pair", "version": "1.0.0" },               ↵
-           │    "testing":  { "dist": "pair", "version": "1.2.0" },              ↵
+           │    "stable": { "dist": "pair", "version": "1.0.0" },                ↵
+           │    "testing": { "dist": "pair", "version": "1.2.0" },               ↵
            │    "distributions": {                                               ↵
            │       "1.2.0": [                                                    ↵
            │          { "dist": "pair", "version": "1.2.0", "status": "testing" }↵
@@ -704,8 +812,8 @@ objects. All the required fields will be present, and the optional fields
  trip      │ {                                                                   ↵
            │    "extension": "trip",                                             ↵
            │    "latest": "testing",                                             ↵
-           │    "stable":  { "dist": "pair", "version": "1.0.0" },               ↵
-           │    "testing":  { "dist": "pair", "version": "1.2.0" },              ↵
+           │    "stable": { "dist": "pair", "version": "1.0.0" },                ↵
+           │    "testing": { "dist": "pair", "version": "1.2.0" },               ↵
            │    "distributions": {                                               ↵
            │       "0.9.10": [                                                   ↵
            │          { "dist": "pair", "version": "1.2.0", "status": "testing" }↵
@@ -718,7 +826,8 @@ objects. All the required fields will be present, and the optional fields
            │       ]                                                             ↵
            │    }                                                                ↵
            │ }                                                                   ↵
-           │ </code></pre>
+           │ 
+</code></pre>
 
 <p>Returns a set of extensions and their JSON metadata for a given distribution
 version. In the above example, the "pair" and "trip" extensions are both in
@@ -726,7 +835,34 @@ the "pair 1.0.0" distribution. Each has data indicating its latest stable,
 testing, and unstable versions (as appropriate) and the distribution details
 for every released version in descending by extension version number.</p>
 
-<h3 id="by_dist_json"><code>by_dist_json</code></h3>
+<h3 id="utc_date"><code>utc_date</code></h3>
+
+<dl>
+<dt>Parameters</dt>
+<dd>
+<ul>
+<li>IN $1 TIMESTAMPTZ</li>
+</ul>
+</dd>
+
+<dt>Returns</dt>
+<dd>
+TEXT
+</dd>
+
+</dl>
+
+<pre><code>% select utc_date(now());
+       utc_date
+──────────────────────
+ 2011-04-07T22:42:08Z
+</code></pre>
+
+<p>Returns a string representation of a <code>timestamp with timezone</code> value in UTC
+and formatted in strict ISO-8601 format, always with the ending "Z" for "Zulu
+time" (UTC).</p>
+
+<h3 id="dist_json"><code>dist_json</code></h3>
 
 <dl>
 <dt>Parameters</dt>
@@ -738,26 +874,29 @@ for every released version in descending by extension version number.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>TEXT</p>
+TEXT
 </dd>
 
 </dl>
 
-<pre><code>% SELECT * FROM by_dist_json('pair');
-              by_dist_json               
-─────────────────────────────────────────
- {                                      ↵
-    "name": "pair",                     ↵
-    "releases": {                       ↵
-       "stable": ["1.0.0"],             ↵
-       "testing": ["1.2.0", "0.0.1"]    ↵
-    }                                   ↵
- }                                      ↵</code></pre>
+<pre><code>% SELECT * FROM dist_json('pair');
+                           dist_json
+────────────────────────────────────────────────────────────────
+ {                                                             ↵
+    "name": "pair",                                            ↵
+    "releases": {                                              ↵
+       "stable": [                                             ↵
+          {"version": "0.1.1", "date": "2010-10-29T22:44:42Z"},↵
+          {"version": "0.1.0", "date": "2010-10-19T03:59:54Z"} ↵
+       ]                                                       ↵
+    }                                                          ↵
+ }                                                             ↵
+</code></pre>
 
 <p>Returns a JSON string describing a distribution, including all of its released
-versions.</p>
+versions and their dates.</p>
 
-<h3 id="by_tag_json"><code>by_tag_json</code></h3>
+<h3 id="tag_json"><code>tag_json</code></h3>
 
 <dl>
 <dt>Parameters</dt>
@@ -770,86 +909,460 @@ versions.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>TABLE (
+TABLE (
   tag CITEXT,
   json TEXT
-)</p>
+)
 </dd>
 
 </dl>
 
-<pre><code>% SELECT * FROM by_tag_json('pgtap', '0.0.1');
-   tag   │                  json                  
-─────────┼────────────────────────────────────────
- schema  │ {                                     ↵
-         │    "tag": "schema",                   ↵
-         │    "releases": {                      ↵
-         │       "pair": {                       ↵
-         │          "stable": ["1.0.0"],         ↵
-         │          "testing": ["1.2.0", "0.0.1"]↵
-         │       },                              ↵
-         │       "pgtap": {                      ↵
-         │          "testing": ["0.0.1"]         ↵
-         │       }                               ↵
-         │    }                                  ↵
-         │ }                                     ↵
-         │ 
- testing │ {                                     ↵
-         │    "tag": "testing",                  ↵
-         │    "releases": {                      ↵
-         │       "pgtap": {                      ↵
-         │          "testing": ["0.0.1"]         ↵
-         │       }                               ↵
-         │    }                                  ↵
-         │ }                                     ↵
-         │ </code></pre>
+<pre><code>% SELECT * FROM tag_json('pair', '0.1.0');
+        tag        │                               json                                
+───────────────────┼───────────────────────────────────────────────────────────────────
+ key value         │ {                                                                ↵
+                   │    "tag": "key value",                                           ↵
+                   │    "releases": {                                                 ↵
+                   │       "pair": {                                                  ↵
+                   │          "stable": [                                             ↵
+                   │             {"version": "0.1.1", "date": "2010-10-29T22:44:42Z"} ↵
+                   │          ]                                                       ↵
+                   │       },                                                         ↵
+                   │       "trip": {                                                  ↵
+                   │          "stable": [                                             ↵
+                   │             {"version": "0.0.1", "date": "2010-09-25T15:48:39Z"} ↵
+                   │          ]                                                       ↵
+                   │       }                                                          ↵
+                   │    }                                                             ↵
+                   │ }                                                                ↵
+                   │ 
+ ordered pair      │ {                                                                ↵
+                   │    "tag": "ordered pair",                                        ↵
+                   │    "releases": {                                                 ↵
+                   │       "pair": {                                                  ↵
+                   │          "stable": [                                             ↵
+                   │             {"version": "0.1.1", "date": "2010-10-29T22:44:42Z"},↵
+                   │             {"version": "0.1.0", "date": "2010-10-19T03:59:54Z"} ↵
+                   │          ],                                                      ↵
+                   │          "testing": [                                            ↵
+                   │             {"version": "0.0.5", "date": "2010-10-10T14:35:18Z"} ↵
+                   │          ]                                                       ↵
+                   │       }                                                          ↵
+                   │    }                                                             ↵
+                   │ }                                                                ↵
+                   │ 
+</code></pre>
 
 <p>For a given distribution and version, returns a set of tags and the JSON to
-describe them. In this example, pgtap 0.0.1 has two tags. The tag "testing" is
-only associated with pgtap 0.0.1. The tag "schema", on the other hand, is
-associcated with three versions of the "pair" distribution, as well.</p>
+describe them. In this example, pair 0.1.0 has two tags. The tag "key value "
+is associated with pgtap 0.1.1 and trip 0.0.1. The tag "ordered pair", on the
+other hand, is associcated with three versions of the "pair" distribution, as
+well.</p>
 
-<h3 id="by_owner_json"><code>by_owner_json</code></h3>
+<h3 id="user_json"><code>user_json</code></h3>
 
 <dl>
 <dt>Parameters</dt>
 <dd>
 <ul>
-<li>IN owner LABEL</li>
+<li>IN nickname LABEL</li>
 </ul>
 </dd>
 
 <dt>Returns</dt>
 <dd>
-<p>TEXT</p>
+TEXT
 </dd>
 
 </dl>
 
-<pre><code>% SELECT by_owner_json('theory');
-              by_owner_json               
-──────────────────────────────────────────
- {                                       ↵
-    "nickname": "theory",                ↵
-    "name": "David E. Wheeler",          ↵
-    "email": "justatheory@pgxn.org",     ↵
-    "uri": "http://www.justatheory.com/",↵
-    "releases": {                        ↵
-       "pair": {                         ↵
-          "stable": ["1.0.0"],           ↵
-          "testing": ["0.0.1"]           ↵
-       },                                ↵
-       "pgtap": {                        ↵
-          "testing": ["0.0.1"]           ↵
-       }                                 ↵
-    }                                    ↵
- }                                       ↵</code></pre>
+<pre><code>% SELECT user_json('theory');
+                            user_json
+───────────────────────────────────────────────────────────────────
+ {                                                                ↵
+    "nickname": "theory",                                         ↵
+    "name": "David E. Wheeler",                                   ↵
+    "email": "david@justatheory.com",                             ↵
+    "uri": "http://justatheory.com/",                             ↵
+    "twitter": "theory",                                          ↵
+    "releases": {                                                 ↵
+       "pair": {                                                  ↵
+          "stable": [                                             ↵
+             {"version": "0.1.1", "date": "2010-10-29T22:44:42Z"},↵
+             {"version": "0.1.0", "date": "2010-10-19T03:59:54Z"} ↵
+          ]                                                       ↵
+       },                                                         ↵
+       "pgTAP": {                                                 ↵
+          "stable": [                                             ↵
+             {"version": "0.25.0", "date": "2011-02-02T03:25:17Z"}↵
+          ]                                                       ↵
+       }                                                          ↵
+    }                                                             ↵
+ }                                                                ↵
+</code></pre>
 
-<p>Returns a JSON string describing the given user, including all of the
-distributions the user owns. The included distribution versions are only the
-versions owned by the user; if someone else uploaded a different version of
-the distribution, that version will not be owned by this user and thus not
-included in the JSON.</p>
+<p>Returns a JSON string describing the given user, including all versions and
+release dates of the distributions the user owns. The included distribution
+versions are only the versions owned by the user; if someone else uploaded a
+different version of the distribution, that version will not be owned by this
+user and thus not included in the JSON.</p>
+
+<h3 id="tag_stats_json"><code>tag_stats_json</code></h3>
+
+<dl>
+<dt>Parameters</dt>
+<dd>
+<ul>
+<li>IN num_popular INT DEFAULT 56</li>
+</ul>
+</dd>
+
+<dt>Returns</dt>
+<dd>
+TEXT
+</dd>
+
+</dl>
+
+<pre><code>% select tag_stats_json(4);
+                tag_stats_json
+──────────────────────────────────────────────
+ {                                           ↵
+    "count": 212,                            ↵
+    "popular": [                             ↵
+       {"tag": "data types", "dists": 4},    ↵
+       {"tag": "key value", "dists": 2},     ↵
+       {"tag": "france", "dists": 1},        ↵
+       {"tag": "key value pair", "dists": 1} ↵
+    ]                                        ↵
+ }                                           ↵
+</code></pre>
+
+<p>Returns a JSON representation of tag statistics. These include:</p>
+
+<ul>
+<li><code>count</code>: A count of all tags in the database.</li>
+<li><code>popular</code>: A list of the most used tags in the system, listed in descending
+order by the number of uses.</li>
+</ul>
+
+<p>Pass in the optional <code>num_popular</code> parameter to limit the number of tags that
+appear in the popular list. The default limit is 56.</p>
+
+<h3 id="user_stats_json"><code>user_stats_json</code></h3>
+
+<dl>
+<dt>Parameters</dt>
+<dd>
+<ul>
+<li>IN num_prolific INT DEFAULT 56</li>
+</ul>
+</dd>
+
+<dt>Returns</dt>
+<dd>
+TEXT
+</dd>
+
+</dl>
+
+<pre><code>% select user_stats_json();
+                                   user_stats_json
+──────────────────────────────────────────────────────────────────────────────────────
+ {                                                                                   ↵
+    "count": 256,                                                                    ↵
+    "prolific": [                                                                    ↵
+       {"nickname": "theory", "name": "David E. Wheeler", "dists": 3, "releases": 4},↵
+       {"nickname": "daamien", "name": "damien clochard", "dists": 1, "releases": 2},↵
+       {"nickname": "umitanuki", "name": "Hitoshi Harada", "dists": 1, "releases": 1}↵
+    ]                                                                                ↵
+ }                                                                                   ↵
+</code></pre>
+
+<p>Returns a JSON string with user statistics. These include:</p>
+
+<ul>
+<li><code>count</code>: A count of the number of users in the database.</li>
+<li><code>prolific</code>: A list of the most prolific users, measured by the number of
+distributions they've released. A count of the number of <em>releases</em> is
+also included, though it does not determine prolificness.</li>
+</ul>
+
+<p>Pass in the optional <code>num_prolific</code> parameter to limit the number of user that
+appear in the prolific list. The default limit is 56.</p>
+
+<h3 id="extension_stats_json"><code>extension_stats_json</code></h3>
+
+<dl>
+<dt>Parameters</dt>
+<dd>
+<ul>
+<li>IN num_recent INT DEFAULT 56</li>
+</ul>
+</dd>
+
+<dt>Returns</dt>
+<dd>
+TEXT
+</dd>
+
+</dl>
+
+<pre><code>% select extension_stats_json();
+                             extension_stats_json
+───────────────────────────────────────────────────────────────────────────────
+ {                                                                            ↵
+    "count": 125,                                                             ↵
+    "recent": [                                                               ↵
+       {                                                                      ↵
+          "extension": "countnulls",                                          ↵
+          "abstract": "Simple function to count the number of NULL arguments",↵
+          "ext_version": "1.0.0",                                             ↵
+          "dist": "countnulls",                                               ↵
+          "version": "1.0.0",                                                 ↵
+          "date": "2011-03-15T16:44:26Z",                                     ↵
+          "user": "alexk",                                                    ↵
+          "user_name": "Alexey Klyukin"                                       ↵
+       },                                                                     ↵
+       {                                                                      ↵
+          "extension": "pgtap",                                               ↵
+          "abstract": "Unit testing for PostgreSQL",                          ↵
+          "ext_version": "0.25.0",                                            ↵
+          "dist": "pgTAP",                                                    ↵
+          "version": "0.25.0",                                                ↵
+          "date": "2011-02-02T03:25:17Z",                                     ↵
+          "user": "theory",                                                   ↵
+          "user_name": "David E. Wheeler"                                     ↵
+       },                                                                     ↵
+       {                                                                      ↵
+          "extension": "pg_french_datatypes",                                 ↵
+          "abstract": "french-centric data type",                             ↵
+          "ext_version": "0.1.1",                                             ↵
+          "dist": "pg_french_datatypes",                                      ↵
+          "version": "0.1.1",                                                 ↵
+          "date": "2011-01-30T16:51:16Z",                                     ↵
+          "user": "daamien",                                                  ↵
+          "user_name": "damien clochard"                                      ↵
+       }                                                                      ↵
+</code></pre>
+
+<p>Returns a JSON string containing extension statitics. These include:</p>
+
+<ul>
+<li><code>count</code>: A count of the number of extensions in the database.</li>
+<li><code>recent</code>: A list of recently-released extensions sorted in reverse
+chronlogical order.</li>
+</ul>
+
+<p>Pass in the optional <code>num_recent</code> parameter to limit the number of extensions
+that appear in the recent list. The default limit is 56.</p>
+
+<h3 id="dist_stats_json"><code>dist_stats_json</code></h3>
+
+<dl>
+<dt>Parameters</dt>
+<dd>
+<ul>
+<li>IN num_recent INT DEFAULT 56</li>
+</ul>
+</dd>
+
+<dt>Returns</dt>
+<dd>
+TEXT
+</dd>
+
+</dl>
+
+<pre><code>% select dist_stats_json(3);
+                                dist_stats_json
+───────────────────────────────────────────────────────────────────────────────
+ {                                                                            ↵
+    "count": 92,                                                              ↵
+    "releases": 345,                                                          ↵
+    "recent": [                                                               ↵
+       {                                                                      ↵
+          "dist": "countnulls",                                               ↵
+          "version": "1.0.0",                                                 ↵
+          "abstract": "Simple function to count the number of NULL arguments",↵
+          "date": "2011-03-15T16:44:26Z",                                     ↵
+          "user": "alexk",                                                    ↵
+          "user_name": "Alexey Klyukin"                                       ↵
+       },                                                                     ↵
+       {                                                                      ↵
+          "dist": "pgTAP",                                                    ↵
+          "version": "0.25.0",                                                ↵
+          "abstract": "Unit testing for PostgreSQL",                          ↵
+          "date": "2011-02-02T03:25:17Z",                                     ↵
+          "user": "theory",                                                   ↵
+          "user_name": "David E. Wheeler"                                     ↵
+       },                                                                     ↵
+       {                                                                      ↵
+          "dist": "pg_french_datatypes",                                      ↵
+          "version": "0.1.1",                                                 ↵
+          "abstract": "french-centric data type",                             ↵
+          "date": "2011-01-30T16:51:16Z",                                     ↵
+          "user": "daamien",                                                  ↵
+          "user_name": "damien clochard"                                      ↵
+       }                                                                      ↵
+    ]                                                                         ↵
+ }                                                                            ↵
+</code></pre>
+
+<p>Returns a JSON string containing distribution statitics. These include:</p>
+
+<ul>
+<li><code>count</code>: A count of the number of distributions in the database.</li>
+<li><code>releases</code>: A count of all releases of all distributions in the database.</li>
+<li><code>recent</code>: A list of recently-released distributions sorted in reverse
+chronlogical order.</li>
+</ul>
+
+<p>Pass in the optional <code>num_recent</code> parameter to limit the number of
+distributions that appear in the recent list. The default limit is 56.</p>
+
+<h3 id="summary_stats_json"><code>summary_stats_json</code></h3>
+
+<dl>
+<dt>Returns</dt>
+<dd>
+TEXT
+</dd>
+
+</dl>
+
+<pre><code>% select summary_stats_json();
+  summary_stats_json
+────────────────────────
+ {                     ↵
+     "dists": 92,      ↵
+     "releases": 345,  ↵
+     "extensions": 125,↵
+     "users": 256,     ↵
+     "tags": 112,      ↵
+     "mirrors": 8      ↵
+ }                     ↵
+</code></pre>
+
+<p>Returns a JSON string containing basic statistics about the system. These include:</p>
+
+<ul>
+<li><code>dists</code>: Number of distributions.</li>
+<li><code>releases</code>: Number of releases of distributions.</li>
+<li><code>extensions</code>: Number of extensions.</li>
+<li><code>users</code>: Number of users.</li>
+<li><code>mirrors</code>: Number of mirrors.</li>
+</ul>
+
+<p>Pass in the optional <code>num_to_list</code> parameter to limit the number of objects
+that will appear in the recent/popular/prolific lists in the results. The
+default limit is 56.</p>
+
+<h3 id="all_stats_json"><code>all_stats_json</code></h3>
+
+<dl>
+<dt>Parameters</dt>
+<dd>
+<ul>
+<li>IN num_to_list INT DEFAULT 56</li>
+</ul>
+</dd>
+
+<dt>Returns</dt>
+<dd>
+TABLE (
+  stats_name TEXT,
+  json TEXT
+)
+</dd>
+
+</dl>
+
+<pre><code>% select all_stats_json();
+ stats_name   │                                 json
+──────────────┼─────────────────────────────────────────────────────────────
+ dist         | {                                                          ↵
+              │    "count": 92,                                            ↵
+              │    "releases": 345,                                        ↵
+              │    "recent": [                                             ↵
+              │       {                                                    ↵
+              │          "dist": "pair",                                   ↵
+              │          "version": "0.0.1",                               ↵
+              │          "abstract": "Ordered pair",                       ↵
+              │          "date": "2011-03-15T16:44:26Z",                   ↵
+              │          "user": "theory",                                 ↵
+              │          "user_name": "David Wheeler"                      ↵
+              │       },                                                   ↵
+              │       {                                                    ↵
+              │           "dist": "pg_french_datatypes",                   ↵
+              │           "version": "0.1.1",                              ↵
+              │           "abstract": "french-centric data type",          ↵
+              │           "date": "2011-01-30T16:51:16Z",                  ↵
+              │           "user": "daamien",                               ↵
+              │           "user_name": "damien clochard"                   ↵
+              │       }                                                    ↵
+              │    ]                                                       ↵
+              │ }                                                          ↵
+ extension    │                                                            ↵
+              │ {                                                          ↵
+              │    "count": 125,                                           ↵
+              │    "recent": [                                             ↵
+              │       {                                                    ↵
+              │          "extension": "pair",                              ↵
+              │          "abstract": "Ordered pair",                       ↵
+              │          "ext_version": "0.0.1",                           ↵
+              │          "dist": "pair",                                   ↵
+              │          "version": "0.0.1",                               ↵
+              │          "date": "2011-03-15T16:44:26Z",                   ↵
+              │          "user": "theory",                                 ↵
+              │          "user_name": "David Wheeler"                      ↵
+              │       },                                                   ↵
+              │       {                                                    ↵
+              │          "extension": "pg_french_datatypes",               ↵
+              │          "abstract": "french-centric data type",           ↵
+              │          "ext_version": "0.1.1",                           ↵
+              │          "dist": "pg_french_datatypes",                    ↵
+              │          "version": "0.1.1",                               ↵
+              │          "date": "2011-01-30T16:51:16Z",                   ↵
+              │          "user": "daamien",                                ↵
+              │          "user_name": "damien clochard"                    ↵
+              │       }                                                    ↵
+              │    ]                                                       ↵
+              │ }                                                          ↵
+              │                                                            ↵
+ user         │ {                                                          ↵
+              │    "count": 256,                                           ↵
+              │    "prolific": [                                           ↵
+              │       {"nickname": "theory", "dists": 3, "releases": 4},   ↵
+              │       {"nickname": "daamien", "dists": 1, "releases": 2},  ↵
+              │       {"nickname": "umitanuki", "dists": 1, "releases": 1} ↵
+              │    ]                                                       ↵
+              │ }                                                          ↵
+              │                                                            ↵
+ tag          │ {                                                          ↵
+              │    "count": 212,                                           ↵
+              │    "popular": [                                            ↵
+              │       {"tag": "data types", "dists": 4},                   ↵
+              │       {"tag": "key value", "dists": 2},                    ↵
+              │       {"tag": "france", "dists": 1},                       ↵
+              │       {"tag": "key value pair", "dists": 1}                ↵
+              │     ]                                                      ↵
+              │ }                                                          ↵
+              │                                                            ↵
+ summary      │ {                                                          ↵
+              │    "dists": 92,                                            ↵
+              │    "releases": 345,                                        ↵
+              │    "extensions": 125,                                      ↵
+              │    "users": 256,                                           ↵
+              │    "tags": 112,                                            ↵
+              │    "mirrors": 8                                            ↵
+              │ }                                                          ↵
+              │                                                            ↵
+</code></pre>
+
+<p>Returns a table of all the system stats. The first column, <code>stats_name</code>,
+contains the name of the statistics file. The second column contains the
+statistics in JSON format.</p>
 
 <h3 id="add_distribution"><code>add_distribution</code></h3>
 
@@ -865,11 +1378,11 @@ included in the JSON.</p>
 
 <dt>Returns</dt>
 <dd>
-<p>TABLE (
+TABLE (
   template TEXT,
   subject TEXT,
   json TEXT
-)</p>
+)
 </dd>
 
 </dl>
@@ -882,98 +1395,187 @@ included in the JSON.</p>
     "abstract": "Ordered pair",
     "tags": ["ordered pair", "key value"],
     "provides": {
-        "pair": { "file": "pair.sql.in", "version": "0.02.02" },
-        "trip": { "file": "trip.sql.in", "version": "0.02.01" }
+        "pair": {
+            "file": "pair.sql.in",
+            "version": "0.02.02",
+            "abstract": "A key/value data type"
+        },
+        "trip": {
+            "file": "trip.sql.in",
+            "version": "0.02.01",
+            "abstract": "A triple data type"
+        }
     },
     "release_status": "testing"
 }');
 
-   template   │   subject    │                                 json                                 
-──────────────┼──────────────┼──────────────────────────────────────────────────────────────────────
- meta         │ pair         │ {                                                                   ↵
-              │              │    "name": "pair",                                                  ↵
-              │              │    "abstract": "Ordered pair",                                      ↵
-              │              │    "version": "0.0.1",                                              ↵
-              │              │    "maintainer": "theory",                                          ↵
-              │              │    "release_status": "testing",                                     ↵
-              │              │    "owner": "theory",                                               ↵
-              │              │    "sha1": "ebf381e2e1e5767fb068d1c4423a9d9f122c2dc6",              ↵
-              │              │    "license": "postgresql",                                         ↵
-              │              │    "provides": {                                                    ↵
-              │              │       "pair": {                                                     ↵
-              │              │          "file": "pair.sql.in",                                     ↵
-              │              │          "version": "0.2.2"                                         ↵
-              │              │       },                                                            ↵
-              │              │       "trip": {                                                     ↵
-              │              │          "file": "trip.sql.in",                                     ↵
-              │              │          "version": "0.2.1"                                         ↵
-              │              │       }                                                             ↵
-              │              │    },                                                               ↵
-              │              │    "tags": ["ordered pair", "key value"]                            ↵
-              │              │ }                                                                   ↵
-              │              │ 
- by-dist      │ pair         │ {                                                                   ↵
-              │              │    "name": "pair",                                                  ↵
-              │              │    "releases": {                                                    ↵
-              │              │       "testing": ["0.0.1"]                                          ↵
-              │              │    }                                                                ↵
-              │              │ }                                                                   ↵
-              │              │ 
- by-extension │ pair         │ {                                                                   ↵
-              │              │    "extension": "pair",                                             ↵
-              │              │    "latest": "testing",                                             ↵
-              │              │    "testing":  { "dist": "pair", "version": "0.0.1" },              ↵
-              │              │    "versions": {                                                    ↵
-              │              │       "0.2.2": [                                                    ↵
-              │              │          { "dist": "pair", "version": "0.0.1", "status": "testing" }↵
-              │              │       ]                                                             ↵
-              │              │    }                                                                ↵
-              │              │ }                                                                   ↵
-              │              │ 
- by-extension │ trip         │ {                                                                   ↵
-              │              │    "extension": "trip",                                             ↵
-              │              │    "latest": "testing",                                             ↵
-              │              │    "testing":  { "dist": "pair", "version": "0.0.1" },              ↵
-              │              │    "versions": {                                                    ↵
-              │              │       "0.2.1": [                                                    ↵
-              │              │          { "dist": "pair", "version": "0.0.1", "status": "testing" }↵
-              │              │       ]                                                             ↵
-              │              │    }                                                                ↵
-              │              │ }                                                                   ↵
-              │              │ 
- by-owner     │ theory       │ {                                                                   ↵
-              │              │    "nickname": "theory",                                            ↵
-              │              │    "name": "",                                                      ↵
-              │              │    "email": "theory@pgxn.org",                                      ↵
-              │              │    "releases": {                                                    ↵
-              │              │       "pair": {                                                     ↵
-              │              │          "testing": ["0.0.1"]                                       ↵
-              │              │       }                                                             ↵
-              │              │    }                                                                ↵
-              │              │ }                                                                   ↵
-              │              │ 
- by-tag       │ ordered pair │ {                                                                   ↵
-              │              │    "tag": "ordered pair",                                           ↵
-              │              │    "releases": {                                                    ↵
-              │              │       "pair": {                                                     ↵
-              │              │          "testing": [ "0.0.1" ]                                     ↵
-              │              │       }                                                             ↵
-              │              │    }                                                                ↵
-              │              │ }                                                                   ↵
-              │              │ 
- by-tag       │ key value    │ {                                                                   ↵
-              │              │    "tag": "key value",                                              ↵
-              │              │    "releases": {                                                    ↵
-              │              │       "pair": {                                                     ↵
-              │              │          "testing": [ "0.0.1" ]                                     ↵
-              │              │       }                                                             ↵
-              │              │    }                                                                ↵
-              │              │ }                                                                   ↵
-              │              │ </code></pre>
+ template  │   subject    │                                 json                                 
+───────────┼──────────────┼──────────────────────────────────────────────────────────────────────
+ meta      │ pair         │ {                                                                   ↵
+           │              │    "name": "pair",                                                  ↵
+           │              │    "abstract": "Ordered pair",                                      ↵
+           │              │    "version": "0.0.1",                                              ↵
+           │              │    "maintainer": "theory",                                          ↵
+           │              │    "date": "2011-03-15T16:44:26Z",                                  ↵
+           │              │    "release_status": "testing",                                     ↵
+           │              │    "user": "theory",                                                ↵
+           │              │    "sha1": "ebf381e2e1e5767fb068d1c4423a9d9f122c2dc6",              ↵
+           │              │    "license": "postgresql",                                         ↵
+           │              │    "provides": {                                                    ↵
+           │              │       "pair": {                                                     ↵
+           │              │          "file": "pair.sql.in",                                     ↵
+           │              │          "version": "0.2.2",                                        ↵
+           │              │          "abstract": "A key/value data type"                        ↵
+           │              │       },                                                            ↵
+           │              │       "trip": {                                                     ↵
+           │              │          "file": "trip.sql.in",                                     ↵
+           │              │          "version": "0.2.1"                                         ↵
+           │              │          "abstract": "A triple data type"                           ↵
+           │              │       }                                                             ↵
+           │              │    },                                                               ↵
+           │              │    "tags": ["ordered pair", "key value"]                            ↵
+           │              │ }                                                                   ↵
+           │              │ 
+ dist      │ pair         │ {                                                                   ↵
+           │              │    "name": "pair",                                                  ↵
+           │              │    "releases": {                                                    ↵
+           │              │       "testing": ["0.0.1"]                                          ↵
+           │              │    }                                                                ↵
+           │              │ }                                                                   ↵
+           │              │ 
+ extension │ pair         │ {                                                                   ↵
+           │              │    "extension": "pair",                                             ↵
+           │              │    "latest": "testing",                                             ↵
+           │              │    "testing":  { "dist": "pair", "version": "0.0.1" },              ↵
+           │              │    "versions": {                                                    ↵
+           │              │       "0.2.2": [                                                    ↵
+           │              │          { "dist": "pair", "version": "0.0.1", "status": "testing" }↵
+           │              │       ]                                                             ↵
+           │              │    }                                                                ↵
+           │              │ }                                                                   ↵
+           │              │ 
+ extension │ trip         │ {                                                                   ↵
+           │              │    "extension": "trip",                                             ↵
+           │              │    "latest": "testing",                                             ↵
+           │              │    "testing":  { "dist": "pair", "version": "0.0.1" },              ↵
+           │              │    "versions": {                                                    ↵
+           │              │       "0.2.1": [                                                    ↵
+           │              │          { "dist": "pair", "version": "0.0.1", "status": "testing" }↵
+           │              │       ]                                                             ↵
+           │              │    }                                                                ↵
+           │              │ }                                                                   ↵
+           │              │ 
+ user      │ theory       │ {                                                                   ↵
+           │              │    "nickname": "theory",                                            ↵
+           │              │    "name": "",                                                      ↵
+           │              │    "email": "theory@pgxn.org",                                      ↵
+           │              │    "releases": {                                                    ↵
+           │              │       "pair": {                                                     ↵
+           │              │          "testing": ["0.0.1"]                                       ↵
+           │              │       }                                                             ↵
+           │              │    }                                                                ↵
+           │              │ }                                                                   ↵
+           │              │ 
+ tag       │ ordered pair │ {                                                                   ↵
+           │              │    "tag": "ordered pair",                                           ↵
+           │              │    "releases": {                                                    ↵
+           │              │       "pair": {                                                     ↵
+           │              │          "testing": [ "0.0.1" ]                                     ↵
+           │              │       }                                                             ↵
+           │              │    }                                                                ↵
+           │              │ }                                                                   ↵
+           │              │ 
+ tag       │ key value    │ {                                                                   ↵
+           │              │    "tag": "key value",                                              ↵
+           │              │    "releases": {                                                    ↵
+           │              │       "pair": {                                                     ↵
+           │              │          "testing": [ "0.0.1" ]                                     ↵
+           │              │       }                                                             ↵
+           │              │    }                                                                ↵
+           │              │ }                                                                   ↵
+           │              │                                                                     ↵
+ stats     | dist         | {                                                                   ↵
+           │              │    "count": 92,                                                     ↵
+           │              │    "releases": 345,                                                 ↵
+           │              │    "recent": [                                                      ↵
+           │              │       {                                                             ↵
+           │              │          "dist": "pair",                                            ↵
+           │              │          "version": "0.0.1",                                        ↵
+           │              │          "abstract": "Ordered pair",                                ↵
+           │              │          "date": "2011-03-15T16:44:26Z",                            ↵
+           │              │          "user": "theory",                                          ↵
+           │              │          "user_name": "David Wheeler"                               ↵
+           │              │       },                                                            ↵
+           │              │       {                                                             ↵
+           │              │           "dist": "pg_french_datatypes",                            ↵
+           │              │           "version": "0.1.1",                                       ↵
+           │              │           "abstract": "french-centric data type",                   ↵
+           │              │           "date": "2011-01-30T16:51:16Z",                           ↵
+           │              │           "user": "daamien",                                        ↵
+           │              │           "user_name": "damien clochard"                            ↵
+           │              │       }                                                             ↵
+           │              │    ]                                                                ↵
+           │              │ }                                                                   ↵
+ stats     │ extension    │                                                                     ↵
+           │              │ {                                                                   ↵
+           │              │    "count": 125,                                                    ↵
+           │              │    "recent": [                                                      ↵
+           │              │       {                                                             ↵
+           │              │          "extension": "pair",                                       ↵
+           │              │          "abstract": "Ordered pair",                                ↵
+           │              │          "ext_version": "0.0.1",                                    ↵
+           │              │          "dist": "pair",                                            ↵
+           │              │          "version": "0.0.1",                                        ↵
+           │              │          "date": "2011-03-15T16:44:26Z",                            ↵
+           │              │          "user": "theory",                                          ↵
+           │              │          "user_name": "David Wheeler"                               ↵
+           │              │       },                                                            ↵
+           │              │       {                                                             ↵
+           │              │          "extension": "pg_french_datatypes",                        ↵
+           │              │          "abstract": "french-centric data type",                    ↵
+           │              │          "ext_version": "0.1.1",                                    ↵
+           │              │          "dist": "pg_french_datatypes",                             ↵
+           │              │          "version": "0.1.1",                                        ↵
+           │              │          "date": "2011-01-30T16:51:16Z",                            ↵
+           │              │          "user": "daamien",                                         ↵
+           │              │          "user_name": "damien clochard"                             ↵
+           │              │       }                                                             ↵
+           │              │    ]                                                                ↵
+           │              │ }                                                                   ↵
+           │              │                                                                     ↵
+ stats     │ user         │ {                                                                   ↵
+           │              │    "count": 256,                                                    ↵
+           │              │    "prolific": [                                                    ↵
+           │              │       {"nickname": "theory", "dists": 3, "releases": 4},            ↵
+           │              │       {"nickname": "daamien", "dists": 1, "releases": 2},           ↵
+           │              │       {"nickname": "umitanuki", "dists": 1, "releases": 1}          ↵
+           │              │    ]                                                                ↵
+           │              │ }                                                                   ↵
+           │              │                                                                     ↵
+ stats     │ tag          │ {                                                                   ↵
+           │              │    "count": 212,                                                    ↵
+           │              │    "popular": [                                                     ↵
+           │              │       {"tag": "data types", "dists": 4},                            ↵
+           │              │       {"tag": "key value", "dists": 2},                             ↵
+           │              │       {"tag": "france", "dists": 1},                                ↵
+           │              │       {"tag": "key value pair", "dists": 1}                         ↵
+           │              │     ]                                                               ↵
+           │              │ }                                                                   ↵
+           │              │                                                                     ↵
+ stats     │ summary      │ {                                                                   ↵
+           │              │    "dists": 92,                                                     ↵
+           │              │    "releases": 345,                                                 ↵
+           │              │    "extensions": 125,                                               ↵
+           │              │    "users": 256,                                                    ↵
+           │              │    "tags": 112,                                                     ↵
+           │              │    "mirrors": 8                                                     ↵
+           │              │ }                                                                   ↵
+           │              │                                                                     ↵
+</code></pre>
 
 <p>Creates a new distribution, returning all of the JSON that needs to be written
 to the mirror in order for the distribution to be indexed. The nickname of the
-uploading user (owner) must be passed as the first argument. The SHA1 of the
+uploading user must be passed as the first argument. The SHA1 of the
 distribution file must be passed as the second argument. All other metadata is
 parsed from the JSON string, which should contain the complete contents of the
 distribution's <code>META.json</code> file. The required keys in the JSON metadata are:</p>
@@ -981,32 +1583,32 @@ distribution's <code>META.json</code> file. The required keys in the JSON metada
 <dl>
 <dt>name</dt>
 <dd>
-<p>The name of the extension.</p>
+The name of the extension.
 </dd>
 
 <dt>version</dt>
 <dd>
-<p>The extension version string. Will be normalized by <code>clean_semver()</code>.</p>
+The extension version string. Will be normalized by <code>clean_semver()</code>.
 </dd>
 
 <dt>license</dt>
 <dd>
-<p>The license or licenses.</p>
+The license or licenses.
 </dd>
 
 <dt>maintainer</dt>
 <dd>
-<p>The distribution maintainer or maintainers.</p>
+The distribution maintainer or maintainers.
 </dd>
 
 <dt>abstract</dt>
 <dd>
-<p>Short description of the distribution.</p>
+Short description of the distribution.
 </dd>
 
 </dl>
 
-<p>See the <a href="http://github.com/theory/pgxn/wiki/PGXN-Meta-Spec">PGXN Meta Spec</a>
+<p>See the <a href="http://pgxn.org/meta/spec.html">PGXN Meta Spec</a>
 for the complete list of specified keys.</p>
 
 <p>With this data, <code>add_distribution()</code> does the following things:</p>
@@ -1015,8 +1617,8 @@ for the complete list of specified keys.</p>
 <li><p>Parses the JSON string and validates that all required keys are present.
 Throws an exception if they're not.</p></li>
 <li><p>Creates a new metadata structure and stores all the required and many of the
-optional meta spec keys, as well as the SHA1 of the distribution file and
-the owner's nickname.</p></li>
+optional meta spec keys, as well as the SHA1 of the distribution file, the
+release date, and the user's nickname.</p></li>
 <li><p>Normalizes all of the version numbers found in the metadata into compliant
 semantic version strings. See
 <a href="http://search.cpan.org/dist/SemVer/lib/SemVer.pm#declare"><code>SemVer-&gt;normal</code></a>
@@ -1041,19 +1643,83 @@ following columns:</p>
 <dl>
 <dt>template</dt>
 <dd>
-<p>Name of a mirror URI template.</p>
+Name of a mirror URI template.
 </dd>
 
 <dt>subject</dt>
 <dd>
-<p>The subject of the metadata to be written, such as the name of a
-distribution, extension, owner, or tag.</p>
+The subject of the metadata to be written, such as the name of a
+distribution, extension, user, tag, or statistics.
 </dd>
 
 <dt>json</dt>
 <dd>
-<p>The JSON-formatted metadata for the subject, which the application should
-write to the fie specified by the template.</p>
+The JSON-formatted metadata for the subject, which the application should
+write to the fie specified by the template.
 </dd>
 
 </dl>
+
+<h3 id="get_distribution"><code>get_distribution</code></h3>
+
+<dl>
+<dt>Parameters</dt>
+<dd>
+<ul>
+<li>IN dist TEXT</li>
+<li>IN version SEMVER</li>
+</ul>
+</dd>
+
+<dt>Returns</dt>
+<dd>
+TABLE (
+  template TEXT,
+  subject TEXT,
+  json TEXT
+)
+</dd>
+
+</dl>
+
+<p>Returns all of the metadata updates to be stored for a given distribution. The
+output is the same as for <code>add_distribution()</code>, but the distribution must
+already exist in the database. Useful for reindexing a distribution or
+re-generating metadata files. If the distribution or its version do not exist,
+no rows will be returned.</p>
+
+<h3 id="update_distribution"><code>update_distribution</code></h3>
+
+<dl>
+<dt>Parameters</dt>
+<dd>
+<ul>
+<li>IN nick LABEL</li>
+<li>IN sha1 TEXT</li>
+<li>IN meta TEXT</li>
+</ul>
+</dd>
+
+<dt>Returns</dt>
+<dd>
+TABLE (
+  template TEXT,
+  subject TEXT,
+  json TEXT
+)
+</dd>
+
+</dl>
+
+<p>Exactly like <code>add_distribution()</code>, with the same arguments and rules, but
+updates an existing distribution, rather than creating a new one. This may be
+useful of the format of the generated <code>META.json</code> file changes: just call this
+method for all existing distributions to have then reindexed with the new
+format.</p>
+
+<p>Note that, for all included extensions, <code>nick</code> must have ownership or no one
+must, in which case the user will be given ownership. This might be an issue
+when re-indexing a distribution containing extensions that the user owned at
+the time the distribution was released, but no longer does. In that case,
+you'll probably need to grant the user temporary co-ownership of all
+extensions, re-index, and then revoke.</p>
